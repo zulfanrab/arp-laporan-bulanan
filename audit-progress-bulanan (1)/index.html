@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Audit Progress Bulanan — PT Aksara Riksa Perdana</title>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS v3 CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', 'sans-serif'],
+            },
+          },
+        },
+      }
+    </script>
+    <style>
+      body {
+        font-family: 'Inter', sans-serif;
+      }
+      @media print {
+        /* Hide top header, filters, stat cards, and other elements not needed in print */
+        header, 
+        #auditor-stats-row, 
+        #auditor-filter-row, 
+        #table-record-count,
+        #btn-print,
+        #btn-export,
+        .btn-logout,
+        .no-print {
+          display: none !important;
+        }
+        body {
+          background-color: white !important;
+          color: black !important;
+          font-size: 11px !important;
+        }
+        /* Make container and table take full width */
+        #view-auditor-dashboard, 
+        #view-auditor-dashboard .max-w-7xl,
+        main {
+          max-width: 100% !important;
+          width: 100% !important;
+          padding: 0 !important;
+          margin: 0 !important;
+        }
+        /* Ensure table is fully visible and not scroll-clipped */
+        .overflow-hidden, .overflow-x-auto {
+          overflow: visible !important;
+          overflow-x: visible !important;
+        }
+        table {
+          width: 100% !important;
+          border-collapse: collapse !important;
+        }
+        th {
+          background-color: #f1f5f9 !important;
+          color: #0f172a !important;
+          border-bottom: 2px solid #cbd5e1 !important;
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
+        }
+        td {
+          border-bottom: 1px solid #e2e8f0 !important;
+          page-break-inside: avoid !important;
+        }
+        /* Landscape orientation hint */
+        @page {
+          size: landscape;
+          margin: 1cm;
+        }
+      }
+    </style>
+  </head>
+  <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- VIEW 1: loading -->
+    <div id="view-loading" class="fixed inset-0 bg-slate-900 text-white flex flex-col items-center justify-center z-50">
+      <div class="flex flex-col items-center space-y-4">
+        <svg class="animate-spin h-12 w-12 text-blue-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+        </svg>
+        <span class="text-lg font-medium text-slate-300">Memuat aplikasi...</span>
+      </div>
+    </div>
+
+    <!-- VIEW 2: login -->
+    <div id="view-login" class="hidden min-h-screen flex flex-col items-center justify-center p-4 bg-gradient-to-tr from-slate-100 to-slate-200">
+      <div class="w-full max-w-md bg-white rounded-2xl shadow-xl border border-slate-100 p-8 space-y-6">
+        <div class="text-center space-y-2">
+          <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-blue-50 text-blue-600 mb-2">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+            </svg>
+          </div>
+          <h1 class="text-2xl font-bold text-slate-900 tracking-tight">PT Aksara Riksa Perdana</h1>
+          <p class="text-sm font-medium text-slate-500">Sistem Audit Progress Bulanan</p>
+        </div>
+
+        <form id="form-login" class="space-y-4" onsubmit="return false;">
+          <div class="space-y-1">
+            <label for="input-email" class="text-xs font-semibold text-slate-600 uppercase tracking-wider">Email</label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.206"></path>
+                </svg>
+              </span>
+              <input type="email" id="input-email" required class="pl-10 w-full px-4 py-2.5 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors" placeholder="Email karyawan atau auditor" />
+            </div>
+          </div>
+
+          <div class="space-y-1">
+            <label for="input-password" class="text-xs font-semibold text-slate-600 uppercase tracking-wider">Password</label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                </svg>
+              </span>
+              <input type="password" id="input-password" required class="pl-10 w-full px-4 py-2.5 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors" placeholder="Password" />
+            </div>
+          </div>
+
+          <!-- Error message div -->
+          <div id="login-error" class="hidden text-sm bg-red-50 text-red-600 px-4 py-2.5 rounded-lg border border-red-100 flex items-center space-x-2">
+            <svg class="h-5 w-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+            </svg>
+            <span class="font-medium text-xs">Email atau password salah!</span>
+          </div>
+
+          <button type="submit" id="btn-login" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 px-4 rounded-lg shadow-sm hover:shadow transition-all text-sm flex items-center justify-center">
+            Masuk ke Sistem
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- VIEW 3: employee-form -->
+    <div id="view-employee-form" class="hidden flex-1 flex flex-col">
+      <!-- Top Navbar -->
+      <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="flex items-center justify-between h-16">
+            <div class="flex items-center space-x-3">
+              <div class="p-2 bg-blue-50 text-blue-600 rounded-lg">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                </svg>
+              </div>
+              <span class="font-bold text-slate-900 tracking-tight text-sm sm:text-base">PT Aksara Riksa Perdana</span>
+            </div>
+            <div class="flex items-center space-x-4">
+              <span id="employee-user-email" class="hidden sm:inline-block text-sm text-slate-500 font-medium bg-slate-100 px-3 py-1.5 rounded-lg"></span>
+              <button class="btn-logout flex items-center space-x-1.5 text-slate-600 hover:text-red-600 bg-slate-100 hover:bg-red-50 px-3.5 py-1.5 rounded-lg text-sm font-medium border border-transparent hover:border-red-100 transition-all">
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
+                </svg>
+                <span>Keluar</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="flex-1 max-w-3xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
+        <div class="space-y-1">
+          <h2 class="text-2xl font-bold text-slate-900">Form Input Progress Bulanan</h2>
+          <p class="text-sm text-slate-500">Silakan lengkapi laporan capaian kerja, kendala, dan rencana solusi Anda untuk bulan ini.</p>
+        </div>
+
+        <!-- Form Card -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 sm:p-8">
+          <form id="form-submission" class="space-y-6" onsubmit="return false;">
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <!-- Select Month -->
+              <div class="space-y-1">
+                <label for="select-month" class="text-sm font-semibold text-slate-700">Bulan Laporan</label>
+                <select id="select-month" required class="w-full px-4 py-2 rounded-lg border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors">
+                  <option value="Januari">Januari</option>
+                  <option value="Februari">Februari</option>
+                  <option value="Maret">Maret</option>
+                  <option value="April">April</option>
+                  <option value="Mei">Mei</option>
+                  <option value="Juni">Juni</option>
+                  <option value="Juli">Juli</option>
+                  <option value="Agustus">Agustus</option>
+                  <option value="September">September</option>
+                  <option value="Oktober">Oktober</option>
+                  <option value="November">November</option>
+                  <option value="Desember">Desember</option>
+                </select>
+              </div>
+
+              <!-- Select Year -->
+              <div class="space-y-1">
+                <label for="select-year" class="text-sm font-semibold text-slate-700">Tahun Laporan</label>
+                <select id="select-year" required class="w-full px-4 py-2 rounded-lg border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors">
+                  <option value="2024">2024</option>
+                  <option value="2025" selected>2025</option>
+                  <option value="2026">2026</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Textarea: Capaian -->
+            <div class="space-y-1">
+              <label for="input-capaian" class="text-sm font-semibold text-slate-700">Capaian Progress</label>
+              <textarea id="input-capaian" required rows="4" class="w-full px-4 py-2.5 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors placeholder:text-slate-400" placeholder="Deskripsikan capaian kerja, tonggak pencapaian (milestone), dan persentase penyelesaian target bulan ini..."></textarea>
+            </div>
+
+            <!-- Textarea: Kendala -->
+            <div class="space-y-1">
+              <label for="input-kendala" class="text-sm font-semibold text-slate-700">Kendala yang Dihadapi</label>
+              <textarea id="input-kendala" required rows="3" class="w-full px-4 py-2.5 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors placeholder:text-slate-400" placeholder="Tuliskan kendala teknis, administratif, atau tantangan operasional yang ditemui..."></textarea>
+            </div>
+
+            <!-- Textarea: Solusi -->
+            <div class="space-y-1">
+              <label for="input-solusi" class="text-sm font-semibold text-slate-700">Solusi & Tindak Lanjut</label>
+              <textarea id="input-solusi" required rows="3" class="w-full px-4 py-2.5 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors placeholder:text-slate-400" placeholder="Rencana solusi, mitigasi resiko, atau koordinasi lanjutan untuk menyelesaikan kendala tersebut..."></textarea>
+            </div>
+
+            <!-- File Upload -->
+            <div class="space-y-2">
+              <label class="text-sm font-semibold text-slate-700 block">Upload Foto/Dokumen Pendukung</label>
+              <div class="border-2 border-dashed border-slate-200 hover:border-blue-400 rounded-xl p-6 transition-all text-center bg-slate-50/50 cursor-pointer relative group">
+                <input type="file" id="input-file" accept=".jpg,.jpeg,.png,.pdf" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
+                <div class="space-y-2 pointer-events-none">
+                  <div class="mx-auto w-10 h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center group-hover:scale-110 transition-transform">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                    </svg>
+                  </div>
+                  <div class="text-xs text-slate-600">
+                    <span class="font-semibold text-blue-600">Pilih file</span> atau seret file ke sini
+                  </div>
+                  <p class="text-[10px] text-slate-400">Format yang didukung: JPG, JPEG, PNG, PDF (Maksimal 10MB)</p>
+                </div>
+              </div>
+              <!-- Selected filename container -->
+              <div id="file-name-container" class="hidden flex items-center justify-between text-xs bg-slate-100/80 text-slate-600 border border-slate-200/60 px-3.5 py-2 rounded-lg">
+                <div class="flex items-center space-x-2 truncate">
+                  <svg class="h-4 w-4 text-slate-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path>
+                  </svg>
+                  <span id="selected-file-name" class="font-medium truncate">nama_file_laporan.pdf</span>
+                </div>
+                <button type="button" id="btn-remove-file" class="text-slate-400 hover:text-red-500 font-semibold p-1 transition-colors">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Status Message Area -->
+            <div id="form-status" class="hidden p-4 rounded-lg text-sm border"></div>
+
+            <!-- Submit Button -->
+            <button type="submit" id="btn-submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-4 rounded-xl shadow-md hover:shadow-lg transition-all text-sm flex items-center justify-center space-x-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
+              </svg>
+              <span>Kirim Laporan</span>
+            </button>
+
+          </form>
+        </div>
+      </main>
+    </div>
+
+    <!-- VIEW 4: auditor-dashboard -->
+    <div id="view-auditor-dashboard" class="hidden flex-1 flex flex-col">
+      <!-- Top Navbar -->
+      <header class="bg-slate-900 border-b border-slate-800 sticky top-0 z-30 shadow-md text-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="flex items-center justify-between h-16">
+            <div class="flex items-center space-x-3">
+              <div class="p-2 bg-slate-800 text-blue-400 rounded-lg">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                </svg>
+              </div>
+              <span class="font-bold tracking-tight text-sm sm:text-base">PT Aksara Riksa Perdana</span>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/20">
+                Dashboard Auditor
+              </span>
+            </div>
+            <div class="flex items-center space-x-4">
+              <span id="auditor-user-email" class="hidden sm:inline-block text-sm text-slate-400 font-medium bg-slate-800 px-3 py-1.5 rounded-lg"></span>
+              <button id="btn-print" class="flex items-center space-x-1.5 text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all">
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
+                </svg>
+                <span>Cetak PDF</span>
+              </button>
+              <button id="btn-export" class="flex items-center space-x-1.5 text-white hover:text-white bg-emerald-600 hover:bg-emerald-500 px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all shadow-sm">
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                </svg>
+                <span>Export Excel</span>
+              </button>
+              <button class="btn-logout flex items-center space-x-1.5 text-slate-300 hover:text-red-400 bg-slate-800 hover:bg-red-950/40 px-3.5 py-1.5 rounded-lg text-sm font-medium border border-transparent hover:border-red-900/30 transition-all">
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
+                </svg>
+                <span>Keluar</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
+        
+        <!-- Print-only Header -->
+        <div class="hidden print:block text-center border-b pb-4 mb-6">
+          <h1 class="text-2xl font-bold text-slate-900">PT Aksara Riksa Perdana</h1>
+          <p class="text-sm text-slate-500 font-medium">Rekap Audit Progress Bulanan</p>
+        </div>
+        
+        <!-- Summary Cards Row -->
+        <div id="auditor-stats-row" class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <!-- Card 1: Total Laporan -->
+          <div class="bg-white rounded-xl shadow-sm border border-slate-200/80 p-6 flex items-center space-x-4">
+            <div class="p-3.5 bg-blue-50 text-blue-600 rounded-xl">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7v8a2 2 0 002 2h6M8 7V5a2 2 0 012-2h4.586a1 1 0 01.707.293l4.414 4.414a1 1 0 01.293.707V15a2 2 0 01-2 2h-2M8 7H6a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2v-2"></path>
+              </svg>
+            </div>
+            <div>
+              <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Laporan</p>
+              <h3 id="stat-total" class="text-2xl font-bold text-slate-900 mt-0.5">0</h3>
+            </div>
+          </div>
+
+          <!-- Card 2: Bulan Ini -->
+          <div class="bg-white rounded-xl shadow-sm border border-slate-200/80 p-6 flex items-center space-x-4">
+            <div class="p-3.5 bg-emerald-50 text-emerald-600 rounded-xl">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+              </svg>
+            </div>
+            <div>
+              <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Bulan Ini</p>
+              <h3 id="stat-month" class="text-2xl font-bold text-slate-900 mt-0.5">0</h3>
+            </div>
+          </div>
+
+          <!-- Card 3: Karyawan Aktif -->
+          <div class="bg-white rounded-xl shadow-sm border border-slate-200/80 p-6 flex items-center space-x-4">
+            <div class="p-3.5 bg-indigo-50 text-indigo-600 rounded-xl">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path>
+              </svg>
+            </div>
+            <div>
+              <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Karyawan Aktif</p>
+              <h3 id="stat-employees" class="text-2xl font-bold text-slate-900 mt-0.5">0</h3>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filter and Search Card -->
+        <div id="auditor-filter-row" class="bg-white p-5 rounded-xl shadow-sm border border-slate-200/80">
+          <div class="flex flex-col sm:flex-row items-end gap-4">
+            <!-- Filter Month -->
+            <div class="space-y-1 w-full sm:w-auto sm:flex-1">
+              <label for="filter-month" class="text-xs font-bold text-slate-600 uppercase tracking-wider">Bulan</label>
+              <select id="filter-month" class="w-full px-4 py-2 rounded-lg border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors">
+                <option value="all">Semua Bulan</option>
+                <option value="Januari">Januari</option>
+                <option value="Februari">Februari</option>
+                <option value="Maret">Maret</option>
+                <option value="April">April</option>
+                <option value="Mei">Mei</option>
+                <option value="Juni">Juni</option>
+                <option value="Juli">Juli</option>
+                <option value="Agustus">Agustus</option>
+                <option value="September">September</option>
+                <option value="Oktober">Oktober</option>
+                <option value="November">November</option>
+                <option value="Desember">Desember</option>
+              </select>
+            </div>
+
+            <!-- Filter Year -->
+            <div class="space-y-1 w-full sm:w-auto sm:flex-1">
+              <label for="filter-year" class="text-xs font-bold text-slate-600 uppercase tracking-wider">Tahun</label>
+              <select id="filter-year" class="w-full px-4 py-2 rounded-lg border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors">
+                <option value="all">Semua Tahun</option>
+                <option value="2024">2024</option>
+                <option value="2025">2025</option>
+                <option value="2026">2026</option>
+              </select>
+            </div>
+
+            <!-- Button Filter -->
+            <button id="btn-filter" class="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-5 rounded-lg text-sm shadow-sm transition-all flex items-center justify-center space-x-1.5 h-[38px]">
+              <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path>
+              </svg>
+              <span>Terapkan Filter</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Submissions Table Wrapper -->
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200/80 overflow-hidden">
+          <div class="px-6 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <h4 class="font-bold text-slate-900">Daftar Laporan Progress Bulanan</h4>
+            <div class="text-xs font-medium text-slate-400" id="table-record-count">Menampilkan 0 laporan</div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-slate-200 text-left text-sm">
+              <thead class="bg-slate-50 text-xs font-bold text-slate-500 uppercase tracking-wider">
+                <tr>
+                  <th scope="col" class="px-6 py-3.5 font-semibold text-center w-14">No</th>
+                  <th scope="col" class="px-6 py-3.5 font-semibold">Nama Karyawan</th>
+                  <th scope="col" class="px-6 py-3.5 font-semibold">Email</th>
+                  <th scope="col" class="px-6 py-3.5 font-semibold w-28">Bulan/Tahun</th>
+                  <th scope="col" class="px-6 py-3.5 font-semibold">Capaian Progress</th>
+                  <th scope="col" class="px-6 py-3.5 font-semibold">Kendala</th>
+                  <th scope="col" class="px-6 py-3.5 font-semibold">Solusi & Tindak Lanjut</th>
+                  <th scope="col" class="px-6 py-3.5 font-semibold w-24">File</th>
+                  <th scope="col" class="px-6 py-3.5 font-semibold w-32">Tgl Submit</th>
+                </tr>
+              </thead>
+              <tbody id="table-submissions" class="divide-y divide-slate-200 text-slate-700 bg-white">
+                <!-- Row template or empty state will go here -->
+                <tr class="empty-state-row">
+                  <td colspan="9" class="px-6 py-10 text-center text-slate-400 font-medium">
+                    <div class="flex flex-col items-center justify-center space-y-2">
+                      <svg class="h-8 w-8 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0a2 2 0 01-2 2H6a2 2 0 01-2-2m16 0V9a2 2 0 00-2-2H6a2 2 0 00-2 2v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                      </svg>
+                      <span>Belum ada data laporan.</span>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- SheetJS (XLSX) for Excel Export -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+    <!-- Supabase Client from official CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <!-- App Scripts -->
+    <script src="/supabase-config.js" type="module"></script>
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>
+<!-- END index.html — CONNECT app.js via <script> -->

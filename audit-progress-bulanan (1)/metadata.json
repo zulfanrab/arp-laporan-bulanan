@@ -1,0 +1,6 @@
+{
+  "name": "Audit Progress Bulanan",
+  "description": "Monthly Audit Progress Web App for PT Aksara Riksa Perdana, supporting karyawan and auditor roles.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
